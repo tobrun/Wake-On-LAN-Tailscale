@@ -1,0 +1,25 @@
+# Copy to config.yaml and fill in. Generate a token with: openssl rand -hex 32
+# (or leave it out here and set WOL_AGENT_TOKEN in the environment instead).
+api_token: "change-me-to-a-long-random-string"
+
+# Paths inside the container (see docker-compose.yml).
+ssh_key: /keys/id_ed25519
+known_hosts: /data/known_hosts
+
+# Seconds to show "booting" / "shutting_down" before falling back to the probe result.
+boot_timeout: 120
+shutdown_timeout: 90
+
+machines:
+  - id: server
+    name: Server
+    mac: "00:11:22:33:44:55"
+    ip: 192.168.1.10           # use a DHCP reservation so this never changes
+    broadcast: 192.168.1.255   # subnet broadcast address of your LAN
+    ssh_user: poweroff
+  - id: workstation
+    name: Workstation
+    mac: "66:77:88:99:aa:bb"
+    ip: 192.168.1.11
+    broadcast: 192.168.1.255
+    ssh_user: poweroff

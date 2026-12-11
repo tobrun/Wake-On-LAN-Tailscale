@@ -1,0 +1,15 @@
+services:
+  wol-agent:
+    build: .
+    container_name: wol-agent
+    restart: unless-stopped
+    # Host networking is required so the magic-packet broadcast reaches the LAN.
+    network_mode: host
+    environment:
+      # Only reachable from the NAS itself; Tailscale Serve proxies to it.
+      HOST: 127.0.0.1
+      PORT: "8787"
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+      - ./keys:/keys:ro
+      - ./data:/data
