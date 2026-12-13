@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)">
+  <title>Machines</title>
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Machines</h1>
+      <button id="signout" class="link" type="button" hidden>Change token</button>
+    </header>
+
+    <div id="banner" class="banner" role="alert" hidden></div>
+
+    <form id="login" class="card login" hidden>
+      <input type="text" name="username" value="machine-manager" autocomplete="username" hidden>
+      <label for="token">Access token</label>
+      <p class="muted">The <code>api_token</code> from the agent's <code>config.yaml</code>. It is kept in this browser only.</p>
+      <input id="token" name="token" type="password" autocomplete="current-password"
+             autocapitalize="off" spellcheck="false" required>
+      <p id="login-error" class="error" hidden></p>
+      <button type="submit" class="primary">Sign in</button>
+    </form>
+
+    <p id="loading" class="muted center" hidden>Loading…</p>
+    <ul id="machines" class="machines"></ul>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">Shut down?</h2>
+      <p class="muted">Anything running on it will be stopped.</p>
+      <div class="actions">
+        <button value="cancel" class="secondary">Cancel</button>
+        <button value="ok" class="danger-solid">Shut down</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
