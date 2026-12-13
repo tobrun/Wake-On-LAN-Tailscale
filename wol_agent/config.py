@@ -19,6 +19,9 @@ class Machine(BaseModel):
     ssh_user: str = "poweroff"
     ssh_port: int = 22
     probe_port: int = 22
+    # Sent over SSH; on the recommended targets an authorized_keys forced command
+    # runs the real power-off command instead, so this only needs to match it loosely.
+    shutdown_command: str = "poweroff"
 
     @field_validator("mac")
     @classmethod
@@ -47,8 +50,16 @@ class Config(BaseModel):
         return next((m for m in self.machines if m.id == machine_id), None)
 
 
+def default_config_path() -> Path:
+    """The configured path, else ./config.yaml (bare metal), else the container path."""
+    if env := os.environ.get("WOL_AGENT_CONFIG"):
+        return Path(env)
+    local = Path("config.yaml")
+    return local if local.exists() else Path("/config/config.yaml")
+
+
 def load_config(path: str | os.PathLike[str] | None = None) -> Config:
-    path = Path(path or os.environ.get("WOL_AGENT_CONFIG", "/config/config.yaml"))
+    path = Path(path or default_config_path())
     with path.open() as f:
         data = yaml.safe_load(f) or {}
     # Allow the token to come from the environment so it can stay out of the file.

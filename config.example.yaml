@@ -2,7 +2,8 @@
 # (or leave it out here and set WOL_AGENT_TOKEN in the environment instead).
 api_token: "change-me-to-a-long-random-string"
 
-# Paths inside the container (see docker-compose.yml).
+# Paths inside the container (see docker-compose.yml); point these somewhere
+# real if you run the agent bare metal.
 ssh_key: /keys/id_ed25519
 known_hosts: /data/known_hosts
 
@@ -23,3 +24,6 @@ machines:
     ip: 192.168.1.11
     broadcast: 192.168.1.255
     ssh_user: poweroff
+    # Optional: command sent over SSH (default: poweroff). See docs/setup.md
+    # for macOS/Windows forced-command examples.
+    # shutdown_command: poweroff

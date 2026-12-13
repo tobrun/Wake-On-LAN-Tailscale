@@ -13,4 +13,4 @@ ENV WOL_AGENT_CONFIG=/config/config.yaml \
     HOST=127.0.0.1 \
     PORT=8787
 
-CMD ["sh", "-c", "exec uvicorn --factory wol_agent.main:app --host \"$HOST\" --port \"$PORT\""]
+CMD ["wol-agent"]
