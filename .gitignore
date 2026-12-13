@@ -2,6 +2,9 @@
 __pycache__/
 *.egg-info/
 .pytest_cache/
+build/
+dist/
 config.yaml
 keys/
 data/
+.DS_Store
