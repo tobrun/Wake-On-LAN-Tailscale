@@ -6,7 +6,8 @@ services:
     # Host networking is required so the magic-packet broadcast reaches the LAN.
     network_mode: host
     environment:
-      # Only reachable from the NAS itself; Tailscale Serve proxies to it.
+      # Loopback only: expose it through an HTTPS front (reverse proxy, tailscale
+      # serve, ...), see docs/setup.md.
       HOST: 127.0.0.1
       PORT: "8787"
     volumes:
