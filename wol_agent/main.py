@@ -3,8 +3,11 @@ from __future__ import annotations
 import asyncio
 import hmac
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .config import Config, Machine, load_config
@@ -14,6 +17,18 @@ from .wol import send_magic_packet
 
 Waker = Callable[[Machine], None]
 Shutdowner = Callable[[Config, Machine], Awaitable[None]]
+
+STATIC_DIR = Path(__file__).parent / "static"
+
+# The page loads nothing from other origins and has no inline script or style.
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; "
+        "base-uri 'none'; form-action 'self'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
 
 
 class MachineStatus(BaseModel):
@@ -34,7 +49,23 @@ def create_app(
     shutdowner: Shutdowner = ssh_shutdown,
     tracker_factory: Callable[[Machine], Tracker] | None = None,
 ) -> FastAPI:
-    app = FastAPI(title="WoL agent")
+    # The web page is the only client, so the interactive API docs are left out.
+    app = FastAPI(title="WoL agent", docs_url=None, redoc_url=None, openapi_url=None)
+
+    @app.middleware("http")
+    async def headers(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        response = await call_next(request)
+        response.headers.update(SECURITY_HEADERS)
+        # Revalidate on every load so a redeployed page is picked up at once.
+        response.headers.setdefault("Cache-Control", "no-cache")
+        return response
+
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+    @app.get("/", include_in_schema=False)
+    async def index() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html")
+
     make_tracker = tracker_factory or (
         lambda m: Tracker(m, probe, config.boot_timeout, config.shutdown_timeout)
     )
